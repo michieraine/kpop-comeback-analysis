@@ -18,7 +18,7 @@ import make_charts as mc
 load_dotenv()
 st.set_page_config(page_title="糊團的回歸策略分析", page_icon="📊", layout="wide")
 
-MODEL = "gemini-flash-lite-latest"
+MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]   # 先用聰明的，忙的話退回輕量版
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
@@ -109,6 +109,19 @@ def build_knowledge():
                     lines.append(f"{g} 留言{name}前幾名：{s}")
         parts.append("【YouTube 留言 AI 分類結果（每支 MV 抽 100 則，人工抽查情緒準確率 100%、話題 97%）】\n" + "\n".join(lines))
     parts.append(
+        "【研究重點發現（研究者的分析結論，可直接引用）】\n"
+        "1. 換公司後銷量下滑：YOUNITE 在嶄新時期初動一路成長到 Youni-T 的 147,433 張，換到 Para Music 後 INYUN Pt.1 只有 80,644 張（-45%）。"
+        "同樣換公司的 ONF（WM→KI）My Self 初動 11.4 萬張、沒有下滑，所以換公司本身不一定會讓銷量掉。\n"
+        "2. 簽售撐起銷量：前四張專輯簽售從約 20 場增加到約 45 場，初動也一起成長。"
+        "INYUN 辦了約 42 場國內簽售，和 Another（約 43 場、11.1 萬張）差不多，卻少賣約 3 萬張，"
+        "平均每場簽售帶動的銷量從約 2,600 張降到約 1,900 張，代表願意為簽售大量購買的核心粉絲變少或購買力下降。\n"
+        "3. 簽售形式改變：INYUN 時期從團體面對面簽售，轉為個人簽售與做娃娃、咕卡等體驗活動（研究者觀察）。\n"
+        "4. 購買節奏：CRAVITY 第一天賣出約 50% 後一路下降；YOUNITE 和 ONF 有第二波、第三波高峰，"
+        "INYUN 發行後第 4 天起幾乎天天有簽售，和銷量波段吻合，顯示中小團銷量很依賴簽售。\n"
+        "5. 小卡專：YOUNITE 發行首週小卡專占約 37～67%，CRAVITY 幾乎為 0，小卡專便宜、常被大量購買來衝簽售資格。\n"
+        "6. 粉絲：YOUNITE YouTube 留言正面比例最高（約 95%），核心粉絲死忠；留言以英語圈和韓國為主，有在日本辦活動、在中國辦過簽售。"
+    )
+    parts.append(
         "【背景】YOUNITE 原屬 Brandnew Music，連續 7 次初動成長到 Youni-T 的 14.7 萬張，"
         "換到 Para Music 後的 INYUN Pt.1 初動 8 萬張。ONF 從 WM 換到 KI Entertainment 後，My Self 初動 11.4 萬張，沒有下滑。"
         "CRAVITY 屬大公司 Starship，銷量最高但也有起伏。"
@@ -143,11 +156,14 @@ def ask_gemini(question, history):
         return "⚠️ 找不到 GEMINI_API_KEY，AI 問答目前無法使用。"
     comments = retrieve_comments(question)
     system = (
-        "你是一位 K-pop 產業資料分析師，正在介紹一份關於中小型男團回歸策略的研究。"
-        "請只根據下面提供的資料回答；資料沒有的就說「這份研究的資料沒有涵蓋」。"
-        "用繁體中文，簡潔、有條理，必要時引用數字。"
-        "可以概括粉絲留言的意思，但不要逐字大段引用留言。"
-        "提醒：樣本小，屬於個案研究，只能說相關、不能說因果。\n\n"
+        "你是一位 K-pop 產業資料分析師，正在向大學老師介紹一份關於中小型男團回歸策略的研究。"
+        "回答原則：\n"
+        "1. 只根據下面的資料回答，資料完全沒有的才說「這份研究沒有涵蓋」。\n"
+        "2. 先用一兩句直接回答問題，再分點說明，每一點都要引用具體數字（銷量、場數、比例）。\n"
+        "3. 問「為什麼」時，要整合多個資料來源（銷量、簽售場數、小卡專、每日銷量節奏、留言）提出可能原因，"
+        "並清楚標示哪些是數據、哪些是推測。不要只說「資料沒有解釋原因」。\n"
+        "4. 最後只用一句話提醒限制（樣本小、只能說相關），不要長篇。\n"
+        "5. 用繁體中文，語氣自然、像在報告，不要自稱「我是分析師」。可以概括留言意思，但不要大段引用留言原文。\n\n"
         + build_knowledge()
         + ("\n\n【與問題相關的粉絲留言（依按讚數排序）】\n" + "\n".join(comments) if comments else "")
     )
@@ -156,22 +172,23 @@ def ask_gemini(question, history):
     contents.append({"role": "user", "parts": [{"text": question}]})
     body = {"system_instruction": {"parts": [{"text": system}]}, "contents": contents,
             "generationConfig": {"temperature": 0.3}}
-    for attempt in range(4):
-        try:
-            r = requests.post(f"{BASE}/models/{MODEL}:generateContent",
-                              headers={"x-goog-api-key": key}, json=body, timeout=90)
-        except requests.exceptions.RequestException:
-            time.sleep(5)
-            continue
-        if r.status_code in (429, 500, 502, 503):
-            time.sleep(5 * (attempt + 1))
-            continue
-        if r.status_code != 200:
-            return f"⚠️ AI 回應失敗（{r.status_code}），請稍後再試。"
-        try:
-            return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception:
-            return "⚠️ AI 沒有回傳內容，請換個問法再試。"
+    for model in MODELS:
+        for attempt in range(2):
+            try:
+                r = requests.post(f"{BASE}/models/{model}:generateContent",
+                                  headers={"x-goog-api-key": key}, json=body, timeout=90)
+            except requests.exceptions.RequestException:
+                time.sleep(3)
+                continue
+            if r.status_code in (429, 500, 502, 503):
+                time.sleep(3 * (attempt + 1))
+                continue
+            if r.status_code != 200:
+                break   # 這個型號不能用，換下一個
+            try:
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception:
+                break
     return "⚠️ Gemini 伺服器目前忙碌，請過一下再問一次。"
 
 
