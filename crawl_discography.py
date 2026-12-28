@@ -2,10 +2,6 @@
 回歸清單爬蟲（HTML 爬蟲）
 從維基百科抓 YOUNITE、ONF、CRAVITY 的專輯表格：
 專輯名稱、發行日期、韓國最高排名、韓國累計銷量（Circle Chart）
-
-安裝：pip install lxml
-執行：python crawl_discography.py
-輸出：data/comebacks.csv
 """
 
 import os

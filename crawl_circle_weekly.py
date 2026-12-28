@@ -2,12 +2,6 @@
 Circle Chart 每週銷量爬蟲（API 爬蟲）
 對 comebacks.csv 裡的每一次回歸，抓「發行當週＋之後 3 週」的專輯週榜，
 把普通版和小卡專（POCA）分開記錄。
-
-API：POST https://circlechart.kr/data/api/chart/album
-（在 Circle Chart 網頁按 F12 → Network → Fetch/XHR 找到的）
-
-輸出：data/circle_weekly.csv
-      data/raw/circle/ 底下存每一週的原始 JSON
 """
 
 import json

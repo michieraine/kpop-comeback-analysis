@@ -1,8 +1,6 @@
 """
 爬 Brandnew Music 官網的 YOUNITE 行事曆（Mangboard 外掛的 admin-ajax.php）
-執行：python crawl_brandnew_schedule.py
-輸出：data/brandnew_schedule.csv（每一筆行程一列）
-快取：data/raw/brandnew/（每個月的原始回傳，重跑不會重抓）
+
 """
 
 import json

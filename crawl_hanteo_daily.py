@@ -2,10 +2,6 @@
 Hanteo News 每日銷量爬蟲（HTML 爬蟲）
 Hanteo News 的機器人記者每天發文報導「每日實體專輯榜」前幾名的銷量。
 這支程式翻每次回歸發行後 10 天內的文章，挑出三個團的，記下每天的銷量。
-
-執行：python crawl_hanteo_daily.py
-輸出：data/hanteo_daily.csv
-快取：data/raw/hanteo/（抓過的文章存起來，重跑不會重抓）
 """
 
 import os
