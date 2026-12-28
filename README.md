@@ -5,7 +5,6 @@
 結合**爬蟲、生成式 AI、互動視覺化與網頁**的完整資料專案。研究中小型男團 YOUNITE 的專輯銷量從哪裡來、有多少是靠簽售活動撐起來的，並和 ONF（中小公司翻紅）、CRAVITY（大公司）比較。
 
 🔗 **網站：** https://comeback-analysis.streamlit.app/
-🎬 **影片：** _上傳後貼上 YouTube 網址_
 
 ---
 
